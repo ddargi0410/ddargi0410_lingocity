@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>링고시티 분석: 상호교류적 거리와 학습 동기</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+    <!-- Config & Styles -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#002b5c',   /* Deep Navy */
+                        secondary: '#00a3e0', /* Tech Blue */
+                        accent: '#fdb813',    /* Highlight Yellow */
+                        light: '#f8fafc',
+                        dark: '#1e293b'
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans KR', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f1f5f9;
+            color: #333;
+        }
+        .chart-container {
+            position: relative;
+            margin: auto;
+            height: 300px;
+            width: 100%;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .nav-link.active {
+            color: #00a3e0;
+            border-bottom: 2px solid #00a3e0;
+        }
+        /* Range Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #00a3e0;
+            cursor: pointer;
+            margin-top: -8px;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 2px;
+        }
+    </style>
+    
+    <!-- Placeholder Comments -->
+    <!-- Chosen Palette: Navy/Blue/Yellow (Academic & Tech) -->
+    <!-- Application Structure Plan: Single Page Application with sticky nav. Sections: Intro -> Theory Simulator -> Platform Analysis -> Comparison Chart -> Effects Data -> Conclusion. Chosen to allow linear storytelling while enabling interactive exploration of the theories. -->
+</head>
+<body class="font-sans antialiased">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fa-solid fa-layer-group text-primary text-2xl mr-2"></i>
+                    <span class="font-bold text-xl text-primary tracking-tight">Lingo City Analysis</span>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#intro" class="nav-link text-gray-600 hover:text-primary px-3 py-2 text-sm font-medium transition">서론</a>
+                    <a href="#theory" class="nav-link text-gray-600 hover:text-primary px-3 py-2 text-sm font-medium transition">Moore 이론 시뮬레이터</a>
+                    <a href="#analysis" class="nav-link text-gray-600 hover:text-primary px-3 py-2 text-sm font-medium transition">심층 분석</a>
+                    <a href="#comparison" class="nav-link text-gray-600 hover:text-primary px-3 py-2 text-sm font-medium transition">플랫폼 비교</a>
+                    <a href="#effects" class="nav-link text-gray-600 hover:text-primary px-3 py-2 text-sm font-medium transition">교육적 효과</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 1. Hero Section -->
+    <section id="intro" class="pt-20 pb-16 bg-primary text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-6 leading-tight">
+                메타버스 & AI: <span class="text-secondary">상호교류적 거리</span>의 혁신적 단축
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-300 mb-8 max-w-3xl mx-auto">
+                웅진씽크빅 '링고시티'를 중심으로 본 온라인 영어 교육의 미래
+            </p>
+            <div class="inline-block bg-white/10 rounded-lg px-6 py-3 border border-white/20">
+                <p class="text-sm font-medium text-accent">AI융합영어교육전공 | 23582109 박수진</p>
+            </div>
+            <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
+                <div class="bg-white/5 p-6 rounded-lg border border-white/10">
+                    <i class="fa-solid fa-triangle-exclamation text-accent text-2xl mb-3"></i>
+                    <h3 class="font-bold text-lg mb-2">문제 제기</h3>
+                    <p class="text-gray-300 text-sm">기존 이러닝은 물리적 분리로 인한 심리적 거리감과 소통 부재의 한계를 가짐.</p>
+                </div>
+                <div class="bg-white/5 p-6 rounded-lg border border-white/10">
+                    <i class="fa-solid fa-bullseye text-secondary text-2xl mb-3"></i>
+                    <h3 class="font-bold text-lg mb-2">분석 대상: 링고시티</h3>
+                    <p class="text-gray-300 text-sm">3D 메타버스(맥락)와 생성형 AI(대화)를 결합한 차세대 플랫폼.</p>
+                </div>
+                <div class="bg-white/5 p-6 rounded-lg border border-white/10">
+                    <i class="fa-solid fa-microscope text-green-400 text-2xl mb-3"></i>
+                    <h3 class="font-bold text-lg mb-2">분석 이론</h3>
+                    <p class="text-gray-300 text-sm">Moore의 상호교류적 거리 이론 & Dörnyei의 L2 자아 체계.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. Theory Simulator (Moore) -->
+    <!-- Visualization & Content Choices: Interactive sliders to demonstrate Moore's theory. High Structure + Low Dialogue = High Distance. Low Structure + High Dialogue = Low Distance (Lingo City). No SVG. -->
+    <section id="theory" class="py-20 bg-white">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-primary mb-4">Moore의 상호교류적 거리 이론 시뮬레이터</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    온라인 학습에서의 '거리'는 물리적인 것이 아닌 심리적 간극입니다. <br>
+                    <strong>대화(Dialogue)</strong>와 <strong>구조(Structure)</strong>를 조절하여 거리가 어떻게 변하는지 확인해보세요.
+                </p>
+            </div>
+
+            <div class="bg-gray-50 rounded-2xl shadow-lg p-8 border border-gray-200">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                    
+                    <!-- Controls -->
+                    <div class="space-y-8">
+                        <div>
+                            <label class="flex justify-between font-bold text-gray-700 mb-2">
+                                <span>구조 (Structure)</span>
+                                <span id="structure-val" class="text-primary">높음</span>
+                            </label>
+                            <input type="range" id="structure-slider" min="0" max="100" value="80" class="w-full">
+                            <p class="text-xs text-gray-500 mt-1">교육과정의 경직성 (높을수록 융통성 없음)</p>
+                        </div>
+                        <div>
+                            <label class="flex justify-between font-bold text-gray-700 mb-2">
+                                <span>대화 (Dialogue)</span>
+                                <span id="dialogue-val" class="text-primary">낮음</span>
+                            </label>
+                            <input type="range" id="dialogue-slider" min="0" max="100" value="20" class="w-full">
+                            <p class="text-xs text-gray-500 mt-1">교수자-학습자 간 상호작용의 양과 질</p>
+                        </div>
+                        
+                        <div class="p-4 bg-blue-50 rounded-lg border-l-4 border-secondary">
+                            <h4 class="font-bold text-sm text-primary mb-1">현재 상태 분석:</h4>
+                            <p id="theory-analysis" class="text-sm text-gray-700">설정을 변경해보세요.</p>
+                        </div>
+                    </div>
+
+                    <!-- Visualization -->
+                    <div class="flex flex-col items-center justify-center p-6 bg-white rounded-xl shadow-inner border border-gray-100 h-full">
+                        <h3 class="text-lg font-bold text-gray-500 mb-4">상호교류적 거리 (Transactional Distance)</h3>
+                        
+                        <!-- Dynamic Distance Meter -->
+                        <div class="w-full h-8 bg-gray-200 rounded-full overflow-hidden relative">
+                            <div id="distance-bar" class="h-full transition-all duration-500 ease-out" style="width: 80%; background-color: #ef4444;"></div>
+                        </div>
+                        <div class="flex justify-between w-full text-xs text-gray-400 mt-2 font-mono">
+                            <span>가까움 (이상적)</span>
+                            <span>멂 (고립감)</span>
+                        </div>
+
+                        <div id="platform-match" class="mt-8 text-center">
+                            <!-- JS updates this based on values -->
+                            <div class="text-4xl mb-2">🐢</div>
+                            <div class="font-bold text-xl text-gray-800">기존 이러닝 / Duolingo</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Deep Analysis (Lingo City) -->
+    <!-- Visualization & Content Choices: Grid of interactive cards representing the 3 interaction types. Click to flip/expand revealing how Lingo City solves the distance problem. -->
+    <section id="analysis" class="py-20 bg-light">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold text-primary mb-4">링고시티 심층 분석: 거리의 단축</h2>
+                <p class="text-gray-600">Moore의 3가지 상호작용 유형을 통해 링고시티가 어떻게 한계를 극복했는지 분석합니다.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                
+                <!-- Card 1: Learner-Content -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover border-t-4 border-secondary flex flex-col">
+                    <div class="p-6 flex-grow">
+                        <div class="flex items-center justify-center w-16 h-16 bg-blue-50 rounded-full mb-6 mx-auto">
+                            <i class="fa-solid fa-map-location-dot text-2xl text-secondary"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-center mb-4">학습자-내용 상호작용</h3>
+                        <p class="text-gray-500 text-sm text-center mb-6">기존의 텍스트 위주 학습은 맥락이 결여되어 심리적 거리가 멀었습니다.</p>
+                        
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-primary text-sm mb-2"><i class="fa-solid fa-check mr-2"></i>링고시티의 솔루션</h4>
+                            <ul class="text-sm space-y-2 text-gray-700">
+                                <li>• <strong>메타버스 구현:</strong> 뉴욕, 런던 등 실제 도시를 3D로 시각화하여 맥락 제공.</li>
+                                <li>• <strong>Deep Gamification:</strong> "세상을 구하는 요원"이라는 서사 부여.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Learner-Instructor -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover border-t-4 border-accent flex flex-col transform scale-105 z-10 ring-4 ring-white">
+                    <div class="p-6 flex-grow">
+                        <div class="flex items-center justify-center w-16 h-16 bg-yellow-50 rounded-full mb-6 mx-auto">
+                            <i class="fa-solid fa-robot text-2xl text-accent"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-center mb-4">학습자-교수자 상호작용</h3>
+                        <p class="text-gray-500 text-sm text-center mb-6">온라인 학습의 최대 약점인 '교수자의 부재'로 인해 대화가 부족했습니다.</p>
+                        
+                        <div class="bg-yellow-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-primary text-sm mb-2"><i class="fa-solid fa-check mr-2"></i>생성형 AI 혁신</h4>
+                            <ul class="text-sm space-y-2 text-gray-700">
+                                <li>• <strong>비구조화된 대화:</strong> 정해진 답이 없는 Free Talk 가능 (구조↓ 대화↑).</li>
+                                <li>• <strong>초개인화:</strong> 학습자의 취향과 과거 대화를 기억하는 Long-term Memory.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Learner-Learner -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover border-t-4 border-gray-400 flex flex-col">
+                    <div class="p-6 flex-grow">
+                        <div class="flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-6 mx-auto">
+                            <i class="fa-solid fa-users text-2xl text-gray-500"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-center mb-4">학습자-학습자 상호작용</h3>
+                        <p class="text-gray-500 text-sm text-center mb-6">동료와의 상호작용 부재는 고립감을 심화시키고 사회적 실재감을 낮춥니다.</p>
+                        
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-gray-700 text-sm mb-2"><i class="fa-solid fa-exclamation-circle mr-2"></i>현황 및 과제</h4>
+                            <ul class="text-sm space-y-2 text-gray-700">
+                                <li>• <strong>버디 시스템:</strong> 가상 캐릭터 육성을 통한 정서적 애착 형성.</li>
+                                <li>• <strong>한계:</strong> 실제 인간 학습자 간의 협력/소통 기능은 아직 부족함 (보완 필요).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Comparison Chart (Chart.js) -->
+    <!-- Visualization & Content Choices: Radar chart comparing Duolingo vs. Lingo City on 5 axes: Dialogue, Flexibility(Low Structure), Context, Immersion, Social. -->
+    <section id="comparison" class="py-20 bg-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h2 class="text-3xl font-bold text-primary mb-6">플랫폼 비교 분석</h2>
+                    <p class="text-lg text-gray-600 mb-6">
+                        전통적 강자 <strong>Duolingo</strong>와 신흥 강자 <strong>Lingo City</strong>를 Moore의 이론과 학습 특징을 기준으로 비교합니다.
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                            <span class="w-3 h-3 rounded-full bg-gray-400 mr-3"></span>
+                            <div class="flex-1">
+                                <span class="font-bold text-gray-700 block">Duolingo</span>
+                                <span class="text-xs text-gray-500">높은 구조, 낮은 대화, 형태(Form) 중심 반복 학습</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center p-3 bg-blue-50 rounded-lg border border-secondary/20">
+                            <span class="w-3 h-3 rounded-full bg-secondary mr-3"></span>
+                            <div class="flex-1">
+                                <span class="font-bold text-primary block">Lingo City</span>
+                                <span class="text-xs text-gray-600">낮은 구조, 높은 대화, 의미(Meaning) & 유창성 중심</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart Container -->
+                <div class="bg-white p-4 rounded-xl shadow-lg border border-gray-100 chart-container">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Educational Effects & Motivation -->
+    <!-- Visualization & Content Choices: Simple Bar charts showing conceptual data (e.g., Anxiety Reduction, Speaking Opportunity). L2 Self visualization with icons. -->
+    <section id="effects" class="py-20 bg-primary text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-white mb-4">교육적 효과 및 동기 부여</h2>
+                <p class="text-blue-200">Dörnyei의 L2 자아 체계와 정의적 여과기 가설 적용</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <!-- Motivation Mechanism -->
+                <div class="bg-white/10 p-8 rounded-xl backdrop-blur-sm border border-white/10">
+                    <h3 class="text-xl font-bold text-accent mb-6 flex items-center">
+                        <i class="fa-solid fa-user-astronaut mr-3"></i> L2 자아 체계 (L2 Self)
+                    </h3>
+                    <div class="space-y-6">
+                        <div class="flex">
+                            <div class="flex-shrink-0 mt-1">
+                                <i class="fa-solid fa-eye text-secondary"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-bold text-white">이상적 자아의 시각화</h4>
+                                <p class="text-sm text-gray-300 mt-1">직업 체험(프로파일러, 의사) 아바타를 통해 영어를 유창하게 사용하는 미래 모습을 구체적으로 대리 경험.</p>
+                            </div>
+                        </div>
+                        <div class="flex">
+                            <div class="flex-shrink-0 mt-1">
+                                <i class="fa-solid fa-shield-heart text-secondary"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="font-bold text-white">정의적 여과기 감소</h4>
+                                <p class="text-sm text-gray-300 mt-1">AI는 평가하거나 비난하지 않으므로 실패에 대한 두려움 없이 과감한 발화 시도 가능.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Effectiveness Data (Conceptual) -->
+                <div class="bg-white p-6 rounded-xl text-gray-800">
+                    <h3 class="text-lg font-bold text-primary mb-4 text-center">학습 시간 대비 발화량 비교 (추정)</h3>
+                    <div class="chart-container" style="height: 250px;">
+                        <canvas id="effectsChart"></canvas>
+                    </div>
+                    <p class="text-xs text-center text-gray-500 mt-4">* 링고시티는 20분 학습 시간 내내 지속적인 인터랙션을 유도함</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Conclusion -->
+    <section class="py-16 bg-white border-t border-gray-200">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <h2 class="text-3xl font-bold text-primary mb-8">결론 및 제언</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                <div class="p-6 bg-blue-50 rounded-lg">
+                    <h4 class="font-bold text-primary mb-2">🚀 결론</h4>
+                    <p class="text-sm text-gray-700">링고시티는 메타버스로 맥락을, 생성형 AI로 대화를 구현하여 상호교류적 거리를 획기적으로 단축시킨 <strong>에듀테크의 모범 사례</strong>입니다.</p>
+                </div>
+                <div class="p-6 bg-yellow-50 rounded-lg">
+                    <h4 class="font-bold text-yellow-800 mb-2">⚠️ 제언</h4>
+                    <p class="text-sm text-gray-700">AI 환각 현상에 대한 기술적 보완과 인간 학습자 간의 사회적 학습 기능(Community)을 강화하여 <strong>완전한 학습 공동체</strong>로 나아가야 합니다.</p>
+                </div>
+            </div>
+            <p class="text-gray-500 text-sm">
+                References: Moore, M. G. (1993); Sánchez et al. (2023); Teske, K. (2017); 웅진씽크빅(2024).
+            </p>
+        </div>
+    </section>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // 1. Moore's Theory Simulator Logic
+        const structureSlider = document.getElementById('structure-slider');
+        const dialogueSlider = document.getElementById('dialogue-slider');
+        const structureVal = document.getElementById('structure-val');
+        const dialogueVal = document.getElementById('dialogue-val');
+        const distanceBar = document.getElementById('distance-bar');
+        const theoryAnalysis = document.getElementById('theory-analysis');
+        const platformMatch = document.getElementById('platform-match');
+
+        function updateSimulation() {
+            const structure = parseInt(structureSlider.value);
+            const dialogue = parseInt(dialogueSlider.value);
+
+            // Update Labels
+            structureVal.innerText = structure > 70 ? '매우 높음' : (structure > 30 ? '보통' : '낮음');
+            dialogueVal.innerText = dialogue > 70 ? '매우 높음' : (dialogue > 30 ? '보통' : '낮음');
+
+            // Calculate Distance (Conceptual: Distance increases with Structure, decreases with Dialogue)
+            // Normalize to 0-100 scale. Base 50. + Structure/2 - Dialogue/2
+            let distance = 50 + (structure / 2) - (dialogue / 2);
+            distance = Math.max(5, Math.min(95, distance)); // Clamp
+
+            // Update Bar
+            distanceBar.style.width = `${distance}%`;
+            
+            // Color Logic
+            if (distance > 70) {
+                distanceBar.style.backgroundColor = '#ef4444'; // Red (Bad/Far)
+            } else if (distance < 30) {
+                distanceBar.style.backgroundColor = '#10b981'; // Green (Good/Close)
+            } else {
+                distanceBar.style.backgroundColor = '#f59e0b'; // Yellow (Medium)
+            }
+
+            // Analysis Text & Platform Match
+            if (structure > 60 && dialogue < 40) {
+                theoryAnalysis.innerText = "구조는 높고 대화는 적습니다. 학습자는 수동적이며 심리적 거리가 매우 멉니다.";
+                platformMatch.innerHTML = '<div class="text-4xl mb-2">📱</div><div class="font-bold text-xl text-gray-800">Duolingo / 전통적 이러닝</div><div class="text-sm text-gray-500">높은 구조, 낮은 대화</div>';
+            } else if (structure < 50 && dialogue > 60) {
+                theoryAnalysis.innerText = "구조는 유연하고 대화가 풍부합니다. 심리적 거리가 가장 이상적으로 좁혀진 상태입니다.";
+                platformMatch.innerHTML = '<div class="text-4xl mb-2">🚀</div><div class="font-bold text-xl text-primary">Lingo City</div><div class="text-sm text-gray-500">낮은 구조, 높은 대화 (AI)</div>';
+            } else {
+                theoryAnalysis.innerText = "대화와 구조가 균형을 이루거나 애매한 상태입니다.";
+                platformMatch.innerHTML = '<div class="text-4xl mb-2">🤔</div><div class="font-bold text-xl text-gray-800">일반 화상 영어</div>';
+            }
+        }
+
+        structureSlider.addEventListener('input', updateSimulation);
+        dialogueSlider.addEventListener('input', updateSimulation);
+        
+        // Initialize
+        updateSimulation();
+
+
+        // 2. Radar Chart: Comparison
+        const ctxRadar = document.getElementById('comparisonChart').getContext('2d');
+        new Chart(ctxRadar, {
+            type: 'radar',
+            data: {
+                labels: ['대화 (Dialogue)', '유연성 (Low Structure)', '맥락 (Context)', '몰입감 (Immersion)', '개인화 (Personalization)'],
+                datasets: [{
+                    label: 'Lingo City',
+                    data: [90, 85, 95, 90, 85],
+                    fill: true,
+                    backgroundColor: 'rgba(0, 163, 224, 0.2)',
+                    borderColor: '#00a3e0',
+                    pointBackgroundColor: '#00a3e0',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#00a3e0'
+                }, {
+                    label: 'Duolingo',
+                    data: [30, 20, 40, 60, 50],
+                    fill: true,
+                    backgroundColor: 'rgba(150, 150, 150, 0.2)',
+                    borderColor: '#9ca3af',
+                    pointBackgroundColor: '#9ca3af',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#9ca3af'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                elements: { line: { borderWidth: 3 } },
+                scales: {
+                    r: {
+                        angleLines: { display: true },
+                        suggestedMin: 0,
+                        suggestedMax: 100
+                    }
+                }
+            }
+        });
+
+        // 3. Bar Chart: Effects
+        const ctxBar = document.getElementById('effectsChart').getContext('2d');
+        new Chart(ctxBar, {
+            type: 'bar',
+            data: {
+                labels: ['불안감 (Anxiety)', '발화 기회 (Speaking Time)', '맥락 이해 (Context)'],
+                datasets: [
+                    {
+                        label: '전통적 교실/앱',
+                        data: [80, 20, 40],
+                        backgroundColor: '#cbd5e1'
+                    },
+                    {
+                        label: 'Lingo City',
+                        data: [30, 90, 95],
+                        backgroundColor: '#002b5c'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, max: 100 }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
